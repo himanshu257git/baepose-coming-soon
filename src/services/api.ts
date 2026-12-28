@@ -14,13 +14,22 @@ export type LaunchReport = {
 };
 
 const usesNetlify = import.meta.env.VITE_WAITLIST_PROVIDER === 'netlify';
-const sheetUrl = import.meta.env.VITE_GOOGLE_SCRIPT_URL?.trim();
 const renderStatic = location.hostname === 'baepose-coming-soon.onrender.com';
+// Public submission endpoint only. No spreadsheet ID or editor access is needed.
+const sheetUrl = import.meta.env.VITE_GOOGLE_SCRIPT_URL?.trim() ||
+  (renderStatic && !usesNetlify ? 'https://script.google.com/macros/s/AKfycby6uHGptKwlSgSaXc7CtU9NS13Rjk3w5sGQCUOCl2smpougEdcwHcWZowWJsgjVKClN/exec' : '');
 export const staticWaitlist = usesNetlify || !!sheetUrl || renderStatic;
 
 async function join(data: Attribution & { email: string; website: string }) {
   if (sheetUrl || (renderStatic && !usesNetlify)) {
     if (!sheetUrl || !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(sheetUrl)) {
+      throw new Error('The waitlist is temporarily unavailable. Please try again later.');
+    }
+    const ready = await fetch(sheetUrl, {
+      credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store',
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!ready.ok || (await ready.json().catch(() => null))?.ok !== true) {
       throw new Error('The waitlist is temporarily unavailable. Please try again later.');
     }
     const response = await fetch(sheetUrl, {
