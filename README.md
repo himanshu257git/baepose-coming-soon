@@ -10,7 +10,13 @@ Use Node.js 24 and a dedicated empty PostgreSQL database. Copy .env.example to .
 2. Run npm run db:migrate on your new database.
 3. Run npm run dev and open the local Vite URL. Visit /admin/launch with the key to review signups.
 
-## Deployment
+## Netlify
+
+Import the main branch on Netlify. The included netlify.toml selects the static site and Netlify Forms. Enable form detection under Forms and redeploy. Confirm that the waitlist form appears, submit a test address, and check verified submissions before sharing the site.
+
+Only project members should have access to the list. In Forms, open waitlist and select Download as CSV to open the entries in Excel or Google Sheets. The CSV is a snapshot. Deduplicate by email before sending a campaign. No database or launch key is required for this mode. The Node traffic report and /admin/launch are unavailable on the static site.
+
+## Node and PostgreSQL deployment
 
 The included Render blueprint targets main. Set the environment variables on the host, run npm ci --include=dev, npm run db:generate and npm run build, then npm run db:migrate and npm start. Serve over HTTPS and configure rate limits and backups. The free database plan is temporary. Static hosting alone cannot collect registrations.
 
