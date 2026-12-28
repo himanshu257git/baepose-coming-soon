@@ -3,7 +3,7 @@ import { BrandLogo } from './components/BrandLogo';
 import { createRoot } from 'react-dom/client';
 import './index.css';
 import ComingSoon from './pages/ComingSoon';
-import { usesNetlify } from './services/api';
+import { staticWaitlist } from './services/api';
 
 const Report = lazy(() => import('./components/LaunchReport').then(m=>({default:m.LaunchReport})));
 
@@ -25,5 +25,5 @@ function Admin() {
   </main>;
 }
 
-const admin = !usesNetlify && location.pathname.replace(/\/$/,'') === '/admin/launch';
+const admin = !staticWaitlist && location.pathname.replace(/\/$/,'') === '/admin/launch';
 createRoot(document.getElementById('root')!).render(<StrictMode>{admin ? <Admin/> : <ComingSoon/>}</StrictMode>);

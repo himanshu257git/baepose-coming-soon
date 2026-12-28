@@ -13,9 +13,27 @@ export type LaunchReport = {
   emails: (Attribution & { email: string; created_at: string })[];
 };
 
-export const usesNetlify = import.meta.env.VITE_WAITLIST_PROVIDER === 'netlify';
+const usesNetlify = import.meta.env.VITE_WAITLIST_PROVIDER === 'netlify';
+const sheetUrl = import.meta.env.VITE_GOOGLE_SCRIPT_URL?.trim();
+const renderStatic = location.hostname === 'baepose-coming-soon.onrender.com';
+export const staticWaitlist = usesNetlify || !!sheetUrl || renderStatic;
 
 async function join(data: Attribution & { email: string; website: string }) {
+  if (sheetUrl || (renderStatic && !usesNetlify)) {
+    if (!sheetUrl || !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(sheetUrl)) {
+      throw new Error('The waitlist is temporarily unavailable. Please try again later.');
+    }
+    const response = await fetch(sheetUrl, {
+      method: 'POST',
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      body: new URLSearchParams({...data}),
+      signal: AbortSignal.timeout(30000),
+    });
+    const result = response.ok && await response.json().catch(() => null);
+    if (result?.ok !== true) throw new Error('We could not confirm your signup. Please try again.');
+    return;
+  }
   if (!usesNetlify) {
     return request('/launch/waitlist', { method: 'POST', body: JSON.stringify(data) });
   }
@@ -32,7 +50,7 @@ async function join(data: Attribution & { email: string; website: string }) {
 
 export const api = {
   launch: {
-    view: (data: Attribution) => usesNetlify ? Promise.resolve() :
+    view: (data: Attribution) => staticWaitlist ? Promise.resolve() :
       request('/launch/view', { method: 'POST', body: JSON.stringify(data), keepalive: true }),
     join,
     report: (days: string, page: number, password?: string) => request<LaunchReport>(

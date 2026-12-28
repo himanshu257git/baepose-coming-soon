@@ -10,6 +10,15 @@ Use Node.js 24 and a dedicated empty PostgreSQL database. Copy .env.example to .
 2. Run npm run db:migrate on your new database.
 3. Run npm run dev and open the local Vite URL. Visit /admin/launch with the key to review signups.
 
+## Render Static Site with Google Sheets
+
+1. In a new [Apps Script project](https://script.google.com/home/projects/create), replace Code.gs with [Waitlist.gs](google/Waitlist.gs). Save, select **setup**, and run it once. Review Google's permission request. The execution log links to your private spreadsheet. Keep the spreadsheet and script editor restricted.
+2. Choose **Deploy → New deployment → Web app**. Execute as yourself and allow **Anyone** to submit, including signed-out visitors. Use the web app URL ending in **/exec**. The public endpoint accepts writes and returns a status only. Do not use a spreadsheet link or a secret.
+3. In Render, set **VITE_GOOGLE_SCRIPT_URL** to that public endpoint under Environment. Save, rebuild and deploy using **npm ci --include=dev && npm run build** and **dist**. Vite embeds this URL in public JavaScript.
+4. Test an address you own from the deployed site and check for one row after submitting twice. In Sheets, use File → Download → Microsoft Excel or CSV.
+
+This mode stores new emails and campaign tags, without sending emails or migrating earlier records. Public endpoints can attract spam and are subject to Apps Script quotas. Deploy a new version of the web app after editing its script.
+
 ## Netlify
 
 Import the main branch on Netlify. The included netlify.toml selects the static site and Netlify Forms. Enable form detection under Forms and redeploy. Confirm that the waitlist form appears, submit a test address, and check verified submissions before sharing the site.
