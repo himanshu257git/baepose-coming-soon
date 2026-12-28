@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+
+.font-editorial {
+  font-family: 'Fraunces', Georgia, serif;
+  font-variation-settings: 'SOFT' 85;
+}
+
+.font-editorial-wonk {
+  font-family: 'Fraunces', Georgia, serif;
+  font-variation-settings: 'SOFT' 100, 'WONK' 1;
+}
+
+.font-grotesk {
+  font-family: 'Space Grotesk', -apple-system, sans-serif;
+}
+
+.font-mono-tech {
+  font-family: 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}

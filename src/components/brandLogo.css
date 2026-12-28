@@ -1,0 +1,17 @@
+.bp-logo {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  gap: .23em;
+  color: #191816;
+  font-family: 'Fraunces', Georgia, serif;
+  font-variation-settings: 'SOFT' 85;
+  font-weight: 900;
+  letter-spacing: -.065em;
+  line-height: 1.15;
+  text-transform: none;
+  white-space: nowrap;
+}
+.bp-logo-dark, [data-theme='dark'] .bp-logo { color: #faf7ef; --logo-accent: #ff6349; }
+.bp-logo > svg, .bp-logo > span > i { color: var(--logo-accent, #d93920); }
+.bp-logo > span > i { font-style: italic; }

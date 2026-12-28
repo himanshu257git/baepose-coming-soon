@@ -1,0 +1,28 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model launch_traffic {
+  day       DateTime @db.Date
+  source    String
+  medium    String
+  campaign  String
+  referrer  String
+  views     Int @default(0)
+  @@id([day, source, medium, campaign, referrer])
+}
+
+model waitlist {
+  email      String @id
+  source     String
+  medium     String
+  campaign   String
+  referrer   String
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  @@index([created_at])
+}
