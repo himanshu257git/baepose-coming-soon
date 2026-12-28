@@ -2,8 +2,8 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers = new Headers(options.headers);
   if (options.body) headers.set('Content-Type', 'application/json');
   const res = await fetch('/api' + path, { ...options, headers });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error || 'Request failed');
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data) throw new Error(data?.error || 'Service unavailable. Please try again later.');
   return data as T;
 }
 
@@ -44,7 +44,9 @@ async function join(data: Attribution & { email: string; website: string }) {
     return;
   }
   if (!usesNetlify) {
-    return request('/launch/waitlist', { method: 'POST', body: JSON.stringify(data) });
+    const result = await request<{ok: boolean}>('/launch/waitlist', { method: 'POST', body: JSON.stringify(data) });
+    if (result.ok !== true) throw new Error('We could not confirm your signup. Please try again.');
+    return;
   }
   const response = await fetch('/', {
     method: 'POST',

@@ -158,7 +158,7 @@ export default function ComingSoon() {
       await api.launch.join({...origin,email:String(form.get('email')).trim(),website:String(form.get('website'))});
       setStatus('joined');
     } catch(e) {
-      setError(e instanceof Error ? e.message : 'Unable to join. Please try again.');
+      setError(e instanceof Error && e.name === 'Error' ? e.message : 'We could not confirm your signup. Please try again.');
       setStatus('idle');
     }
   }
