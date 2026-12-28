@@ -12,6 +12,8 @@ Use Node.js 24 and a dedicated empty PostgreSQL database. Copy .env.example to .
 
 ## Render Static Site with Google Sheets
 
+Production builds default to the BaePose Google Sheets endpoint on every hostname. If you fork this repository, set VITE_GOOGLE_SCRIPT_URL to your own deployment before collecting submissions. For an Express deployment set VITE_WAITLIST_PROVIDER=node at build time. Netlify uses its own configuration.
+
 1. In a new [Apps Script project](https://script.google.com/home/projects/create), replace Code.gs with [Waitlist.gs](google/Waitlist.gs). Save, select **setup**, and run it once. Review Google's permission request. The execution log links to your private spreadsheet. Keep the spreadsheet and script editor restricted.
 2. Choose **Deploy → New deployment → Web app**. Execute as yourself and allow **Anyone** to submit, including signed-out visitors. Use the web app URL ending in **/exec**. The public endpoint accepts writes and returns a status only. Do not use a spreadsheet link or a secret.
 3. In Render, set **VITE_GOOGLE_SCRIPT_URL** to that public endpoint under Environment. Save, rebuild and deploy using **npm ci --include=dev && npm run build** and **dist**. Vite embeds this URL in public JavaScript.

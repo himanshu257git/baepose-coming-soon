@@ -13,23 +13,17 @@ export type LaunchReport = {
   emails: (Attribution & { email: string; created_at: string })[];
 };
 
-const usesNetlify = import.meta.env.VITE_WAITLIST_PROVIDER === 'netlify';
-const renderStatic = location.hostname === 'baepose-coming-soon.onrender.com';
+// Keep the same provider on Render's default URL and custom domains.
+const provider = import.meta.env.VITE_WAITLIST_PROVIDER ||
+  (import.meta.env.DEV && !import.meta.env.VITE_GOOGLE_SCRIPT_URL ? 'node' : 'sheets');
 // Public submission endpoint only. No spreadsheet ID or editor access is needed.
 const sheetUrl = import.meta.env.VITE_GOOGLE_SCRIPT_URL?.trim() ||
-  (renderStatic && !usesNetlify ? 'https://script.google.com/macros/s/AKfycby6uHGptKwlSgSaXc7CtU9NS13Rjk3w5sGQCUOCl2smpougEdcwHcWZowWJsgjVKClN/exec' : '');
-export const staticWaitlist = usesNetlify || !!sheetUrl || renderStatic;
+  'https://script.google.com/macros/s/AKfycby6uHGptKwlSgSaXc7CtU9NS13Rjk3w5sGQCUOCl2smpougEdcwHcWZowWJsgjVKClN/exec';
+export const staticWaitlist = provider !== 'node';
 
 async function join(data: Attribution & { email: string; website: string }) {
-  if (sheetUrl || (renderStatic && !usesNetlify)) {
+  if (provider === 'sheets') {
     if (!sheetUrl || !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(sheetUrl)) {
-      throw new Error('The waitlist is temporarily unavailable. Please try again later.');
-    }
-    const ready = await fetch(sheetUrl, {
-      credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store',
-      signal: AbortSignal.timeout(15000),
-    });
-    if (!ready.ok || (await ready.json().catch(() => null))?.ok !== true) {
       throw new Error('The waitlist is temporarily unavailable. Please try again later.');
     }
     const response = await fetch(sheetUrl, {
@@ -43,11 +37,12 @@ async function join(data: Attribution & { email: string; website: string }) {
     if (result?.ok !== true) throw new Error('We could not confirm your signup. Please try again.');
     return;
   }
-  if (!usesNetlify) {
+  if (provider === 'node') {
     const result = await request<{ok: boolean}>('/launch/waitlist', { method: 'POST', body: JSON.stringify(data) });
     if (result.ok !== true) throw new Error('We could not confirm your signup. Please try again.');
     return;
   }
+  if (provider !== 'netlify') throw new Error('The waitlist is temporarily unavailable.');
   const response = await fetch('/', {
     method: 'POST',
     body: new URLSearchParams({
